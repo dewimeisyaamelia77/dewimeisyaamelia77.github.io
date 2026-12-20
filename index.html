@@ -1,4 +1,4 @@
-html_code = '''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id" data-theme="kertas">
 <head>
   <meta charset="UTF-8" />
@@ -638,12 +638,8 @@ html_code = '''<!DOCTYPE html>
       transform: translate(-2px, -4px);
       box-shadow: 6px 7px 0 var(--orange);
     }
-    .tugas-card.arsip-card::before {
-      background: var(--olive);
-    }
-    .tugas-card.arsip-card:hover {
-      box-shadow: 6px 7px 0 var(--olive);
-    }
+    .tugas-card.arsip-card::before { background: var(--olive); }
+    .tugas-card.arsip-card:hover { box-shadow: 6px 7px 0 var(--olive); }
     .status-pill {
       font-family: var(--font-mono);
       font-size: 0.7rem;
@@ -1619,81 +1615,3 @@ html_code = '''<!DOCTYPE html>
   </script>
 </body>
 </html>
-'''
-
-import re
-
-style_m = re.search(r"<style>([\s\S]*?)</style>", html_code)
-js_m = re.search(r"<script>([\s\S]*?)</script>", html_code)
-css = style_m.group(1)
-js = js_m.group(1)
-
-print("CSS brace balance:", css.count("{") - css.count("}"))
-print("JS brace balance:", js.count("{") - js.count("}"))
-print("JS paren balance:", js.count("(") - js.count(")"))
-print("JS bracket balance:", js.count("[") - js.count("]"))
-print("Backtick count in JS:", js.count("`"), "(even?", js.count("`") % 2 == 0, ")")
-
-# Verify duplicate IDs in HTML (outside script)
-body_html = html_code[:html_code.index("<script>")]
-ids = re.findall(r'\bid="([^"]+)"', body_html)
-dups = [i for i in set(ids) if ids.count(i) > 1]
-print("HTML IDs count:", len(ids), "Duplicates:", dups)
-
-# Verify every getElementById in JS exists in HTML
-js_ids = set(re.findall(r'getElementById\("([^"]+)"\)', js))
-missing_ids = js_ids - set(ids)
-print("Missing getElementById targets:", missing_ids)
-
-# Verify every querySelectorAll('#id ...') exists in HTML
-qs_ids = set(re.findall(r'querySelectorAll\("#([a-zA-Z0-9_-]+)', js))
-print("Missing querySelectorAll targets:", qs_ids - set(ids))
-
-# Verify nav anchor links exist
-href_anchors = set(re.findall(r'href="#([a-zA-Z0-9_-]+)"', body_html))
-print("Missing anchor targets:", href_anchors - set(ids))
-
-# Verify required content strings
-required = [
-    "Markers and Pens",
-    "SEMESTER 1",
-    "PHYSICS B · UNIVERSITAS PENDIDIKAN INDONESIA · 2026",
-    "Hello There! It's me",
-    "Dewi Meisya Amelia",
-    "Leave your mark, one task at a time.",
-    "Selamat datang di Markers and Pens ⸜(｡˃ ᵕ ˂ )⸝♡",
-    "Layaknya markers and pens yang selalu berdampingan kita mulai perjalanan dengan goresan kasar spidol untuk mencari inspirasi, hingga ketajaman tinta pulpen saat karya dituntaskan.",
-    "Website ini hadir sebagai tempat pengarsipan tugas dan catatan untuk setiap draf, pikiran, dan hasil tugas agar tersimpan rapi dalam satu tempat. Karena setiap pencapaian besar selalu dimulai dari langkah kecil yang berani kamu tuliskan hari ini.",
-    "The only impossible journey is the one you never begin.",
-    "Tony Robbins",
-    "Blog Pribadi",
-    "Catatan Kuliah",
-    "Arsip Kumpulan Tugas",
-    "FISIKA DASAR I",
-    "MATEMATIKA UNTUK FISIKA DASAR",
-    "ALGORITMA DAN PEMROGRAMAN",
-    "PENDIDIKAN AGAMA ISLAM",
-    "PENDIDIKAN KEWARGANEGARAAN",
-    "PENDIDIKAN BAHASA INDONESIA",
-    "KETERAMPILAN BERBAHASA INGGRIS",
-    "2601715",
-    "dewimeisyaamelia77",
-    "CATATAN_FOLDERS",
-    "TUGAS_FOLDERS",
-    "BLOG_POSTS",
-]
-for s in required:
-    assert s in html_code, f"MISSING: {s}"
-
-# Verify no unwanted leftover placeholders
-for bad in ["VOL. 01", "Ruang Pribadi", "[Nama Kamu]", "[Dewi", "[26XXXXX]", "@username"]:
-    assert bad not in html_code, f"LEFTOVER: {bad}"
-
-# Count folders in both arrays
-print("CTN codes:", re.findall(r'code: "(CTN-\d+)"', js))
-print("TGS codes:", re.findall(r'code: "(TGS-\d+)"', js))
-
-# Check file tag size
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(html_code)
-print("Saved index.html successfully:", len(html_code.encode("utf-8")), "bytes,", len(html_code.splitlines()), "lines")
